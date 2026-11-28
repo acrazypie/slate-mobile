@@ -1,10 +1,10 @@
 // Builds the Slate app icon for every accent in the app, in a standard (dark)
 // and an OLED (pure black) version, plus the splash sources.
 //
-// The mark is the timeline: four events on a hairline, the second one active.
-// The active node and bar take the accent colour; everything else is the
-// calendar-cell grey. The tile background is the theme background, so it does
-// not change with the accent.
+// The app icon is the pencil over two overlapping squares (option B of the
+// icon mockup): a cream tile, a sky-blue square, a periwinkle square and a
+// pencil. The artwork is the same for every accent. The splash keeps the
+// timeline mark.
 //
 // ACCENTS must match ACCENT_OPTIONS in src/app/theme.ts (the app picks an icon
 // from its accent). Run: npm run assets (this script only; see README).
@@ -37,10 +37,10 @@ const ACCENTS = [
   ['periwinkle', '#8FA8FF'],
   ['chalk', '#F0EEE8'], // near-white
 ];
-const STANDARD_BG = '#0A0A0A';
+const STANDARD_BG = '#2A2F33';   // icon tile background, as in the approved artwork
 const OLED_BG = '#000000';
-const CELL = '#5C5C66';   // calendar-cell grey
-const TRACK = '#2A2A31';  // hairline
+const CELL = '#5C5C66';   // calendar-cell grey (splash)
+const TRACK = '#2A2A31';  // hairline (splash)
 const SIZE = 1024;
 
 // Option 02 geometry on a 1024 canvas, centred horizontally.
@@ -65,6 +65,22 @@ function timeline(accent, { line = TRACK, cell = CELL, hollow = STANDARD_BG } = 
   return s;
 }
 
+// Option B artwork on a 1024 canvas: the cream tile (200..824) with the squares and pencil.
+function iconBody() {
+  const L = 583, cx = 539, cy = 493.5, ang = -44.5;
+  return `
+    <rect x="200" y="200" width="624" height="624" rx="140" fill="#F7F6F1"/>
+    <rect x="315" y="317" width="293" height="293" rx="38" fill="#8CC4EC"/>
+    <rect x="417" y="418" width="293" height="293" rx="38" fill="#6E8FE0" fill-opacity="0.9"/>
+    <g transform="translate(${cx} ${cy}) rotate(${ang})">
+      <polygon points="${-L / 2 + 70},-38 ${-L / 2 + 70},38 ${-L / 2},0" fill="#D8D4C8"/>
+      <polygon points="${-L / 2},0 ${-L / 2 + 22},-9 ${-L / 2 + 22},9" fill="#3D5A80"/>
+      <rect x="${-L / 2 + 70}" y="-38" width="${L - 70 - 95}" height="76" fill="#3D5A80"/>
+      <rect x="${L / 2 - 95}" y="-38" width="14" height="76" fill="#F5F2EA"/>
+      <rect x="${L / 2 - 81}" y="-38" width="81" height="76" rx="18" fill="#CC5A4E"/>
+    </g>`;
+}
+
 function svgDoc({ size = SIZE, bg, body, scale = 1 }) {
   const bgRect = bg ? `<rect width="${SIZE}" height="${SIZE}" fill="${bg}"/>` : '';
   return Buffer.from(
@@ -84,12 +100,12 @@ const ALL_KEYS = ACCENTS.flatMap(([k]) => VARIANTS(k));
 
 // 1. Default (teal, standard) sources for capacitor-assets and the splash.
 const teal = ACCENTS[0][1];
-await png(svgDoc({ bg: STANDARD_BG, body: timeline(teal) }), SIZE).toFile(join(out, 'icon-only.png'));
+await png(svgDoc({ bg: STANDARD_BG, body: iconBody() }), SIZE).toFile(join(out, 'icon-only.png'));
 await png(svgDoc({ bg: STANDARD_BG, body: '' }), SIZE).toFile(join(out, 'icon-background.png'));
-await png(svgDoc({ body: timeline(teal) }), SIZE).toFile(join(out, 'icon-foreground.png'));
+await png(svgDoc({ body: iconBody() }), SIZE).toFile(join(out, 'icon-foreground.png'));
 await png(svgDoc({ size: 2732, bg: '#FAFAFA', body: timeline('#2E7266', { line: '#D8D8DE', cell: '#8A8A94', hollow: '#FAFAFA' }), scale: 0.3 }), 2732)
   .toFile(join(out, 'splash.png'));
-await png(svgDoc({ size: 2732, bg: STANDARD_BG, body: timeline(teal), scale: 0.3 }), 2732).toFile(join(out, 'splash-dark.png'));
+await png(svgDoc({ size: 2732, bg: '#0A0A0A', body: timeline(teal), scale: 0.3 }), 2732).toFile(join(out, 'splash-dark.png'));
 
 // 2. Native icon files for every key.
 const DPI = { mdpi: [48, 108], hdpi: [72, 162], xhdpi: [96, 216], xxhdpi: [144, 324], xxxhdpi: [192, 432] };
@@ -110,8 +126,8 @@ const adaptiveXml = (name, bgColor) => `<?xml version="1.0" encoding="utf-8"?>
 for (const [accentKey, accent] of ACCENTS) {
   for (const { key, bg, oled } of VARIANTS(accentKey)) {
     const name = `ic_launcher_${key.replace('-', '_')}`;
-    const full = svgDoc({ bg, body: timeline(accent, { hollow: bg }) });
-    const fg = svgDoc({ body: timeline(accent, { hollow: bg }) });
+    const full = svgDoc({ bg, body: iconBody() });
+    const fg = svgDoc({ body: iconBody() });
 
     for (const [dpi, [legacy, adaptive]] of Object.entries(DPI)) {
       const dir = join(RES, `mipmap-${dpi}`);
@@ -135,8 +151,8 @@ for (const [accentKey, accent] of ACCENTS) {
 }
 
 // 3. The default launcher icon (what the app uses before any alias is chosen).
-const teal0 = svgDoc({ bg: STANDARD_BG, body: timeline(teal) });
-const teal0fg = svgDoc({ body: timeline(teal) });
+const teal0 = svgDoc({ bg: STANDARD_BG, body: iconBody() });
+const teal0fg = svgDoc({ body: iconBody() });
 for (const [dpi, [legacy, adaptive]] of Object.entries(DPI)) {
   const dir = join(RES, `mipmap-${dpi}`);
   await png(teal0, legacy).toFile(join(dir, 'ic_launcher.png'));
