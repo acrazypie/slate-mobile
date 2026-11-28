@@ -406,7 +406,7 @@ export function SettingsScreen() {
       <Group>
         <Row icon="info" name={t.settings.legalTerms} chevron onClick={() => openLegal('terms')} />
         <Row icon="lock" name={t.settings.legalPrivacy} chevron onClick={() => openLegal('privacy')} />
-        <Row icon="layout" name={t.settings.legalWebsite} chevron onClick={() => window.open(LEGAL_URL, '_blank', 'noopener')} />
+        <Row icon="layout" name={t.settings.legalWebsite} chevron onClick={() => window.open(WEBSITE_URL, '_blank', 'noopener')} />
       </Group>
       </>
       )}
@@ -453,8 +453,9 @@ export function SettingsScreen() {
   );
 }
 
-/** The website's Terms and Privacy pages, opened outside the app. */
-const LEGAL_URL = 'https://slate.egenesio.com';
+/** The project website, and the Terms and Privacy pages, opened outside the app. */
+const WEBSITE_URL = 'https://slate.egenesio.com';
+const LEGAL_URL = 'https://apps.egenesio.com/slate';
 function openLegal(page: 'terms' | 'privacy') {
   window.open(`${LEGAL_URL}/${page}`, '_blank', 'noopener');
 }

@@ -87,8 +87,8 @@ Temi chiaro e scuro, una scelta di colori d'accento con icone coordinate sulla s
 - Category: Productivity. Tags: Planner, Calendar, Time management.
 - Contact email: the address you want shown publicly (required).
 - Website: https://slate.egenesio.com
-- Privacy policy URL (required): https://slate.egenesio.com/privacy
-- Terms: https://slate.egenesio.com/terms
+- Privacy policy URL (required): https://apps.egenesio.com/slate/privacy
+- Terms: https://apps.egenesio.com/slate/terms
 
 ## Permissions to explain in Play Console
 
