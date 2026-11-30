@@ -9,10 +9,11 @@ import { fill, formatDate } from '../i18n/format';
 import { haptics } from '../native/platform';
 import { dateFromKey } from '../lib/recurrence';
 import type { PlacedShift, Shift } from '../lib/types';
-import { BREAK_MAX_MINUTES, COLOR_PALETTE, SHIFT_DEFAULT_COLOR, colorKey, formatDuration, formatTime, isOvernightShift, paidShiftMinutes, shiftDurationMinutes } from '../lib/types';
+import { SHIFT_ICONS, type ShiftIcon, BREAK_MAX_MINUTES, SHIFT_PALETTE, SHIFT_DEFAULT_COLOR, colorKey, formatDuration, formatTime, isOvernightShift, paidShiftMinutes, shiftDurationMinutes } from '../lib/types';
 import { Dialog, Sheet } from '../ui/Sheet';
-import { Swatches } from '../ui/controls';
 import { Icon } from '../ui/icons';
+import { SHIFT_ICON_NAME } from '../lib/shiftIcons';
+import { ColourPickerSheet } from './ColourPickerSheet';
 import { ReminderField } from './ReminderField';
 
 export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
@@ -28,6 +29,8 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
   const [start, setStart] = useState('09:00');
   const [end, setEnd] = useState('13:00');
   const [color, setColor] = useState(SHIFT_DEFAULT_COLOR);
+  const [icon, setIcon] = useState<ShiftIcon>('day');
+  const [picking, setPicking] = useState(false);
   const [breakMin, setBreakMin] = useState('0');
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -41,6 +44,7 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
     setStart(shift ? formatTime(shift.start_hour, shift.start_minute) : '09:00');
     setEnd(shift ? formatTime(shift.end_hour, shift.end_minute) : '13:00');
     setColor(shift?.color ?? SHIFT_DEFAULT_COLOR);
+    setIcon(shift?.icon ?? 'day');
     setBreakMin(String(shift?.break_minutes ?? 0));
     setReminder(shift?.reminder_minutes);
   }, [open, shift]);
@@ -70,7 +74,7 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
       haptics.warning();
       return;
     }
-    const form = { title, color, break_minutes: brk, reminder_minutes: reminder, ...times };
+    const form = { title, icon, color, break_minutes: brk, reminder_minutes: reminder, ...times };
     if (shift) await repo.updateShift(shift.id, form);
     else {
       const created = await repo.createShift(form);
@@ -132,10 +136,73 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
         <ReminderField value={reminder} onChange={setReminder} defaultLead={settings.notifications.leadMinutes} />
       </div>
 
-      <span className="flabel label">{t.common.color}</span>
-      <div className="pad-x">
-        <Swatches colors={COLOR_PALETTE} value={color} onChange={setColor} names={(c) => { const k = colorKey(c); return k ? t.colors[k] : c; }} />
+      <span className="flabel label">{t.shiftDisplay.icon}</span>
+      <div className="pad-x shift-icons" role="radiogroup" aria-label={t.shiftDisplay.icon}>
+        {SHIFT_ICONS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={icon === k}
+            className={`shift-icon${icon === k ? ' sel' : ''}`}
+            onClick={() => {
+              haptics.tick();
+              setIcon(k);
+            }}
+          >
+            <Icon name={SHIFT_ICON_NAME[k]} />
+            <span>{t.shiftDisplay[k]}</span>
+          </button>
+        ))}
       </div>
+
+      <span className="flabel label">{t.common.color}</span>
+      <div className="pad-x swatches" role="radiogroup" aria-label={t.common.color}>
+        {[...SHIFT_PALETTE, ...settings.customShiftColors.filter((c) => !SHIFT_PALETTE.includes(c))].map((c) => {
+          const custom = !SHIFT_PALETTE.includes(c);
+          const selected = c.toUpperCase() === color.toUpperCase();
+          const key = colorKey(c);
+          return (
+            <span key={c} className="sw-wrap">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={key ? t.colors[key] : c}
+                className={`sw${selected ? ' sel' : ''}`}
+                style={{ ['--c' as string]: c }}
+                onClick={() => {
+                  haptics.tick();
+                  setColor(c);
+                }}
+              />
+              {custom && (
+                <button
+                  type="button"
+                  className="sw-x"
+                  aria-label={t.colourPicker.remove}
+                  onClick={() => void repo.updateSettings({ customShiftColors: settings.customShiftColors.filter((x) => x !== c) })}
+                >
+                  <Icon name="close" />
+                </button>
+              )}
+            </span>
+          );
+        })}
+        <button type="button" className="sw sw-add" aria-label={t.colourPicker.add} onClick={() => setPicking(true)}>
+          <Icon name="plus" />
+        </button>
+      </div>
+      <ColourPickerSheet
+        open={picking}
+        onClose={() => setPicking(false)}
+        onSave={(hex) => {
+          const next = [...settings.customShiftColors.filter((x) => x !== hex), hex].slice(-12);
+          void repo.updateSettings({ customShiftColors: next });
+          setColor(hex);
+          setPicking(false);
+        }}
+      />
 
       {shift && <p className="note pad-x"><Icon name="info" />{t.shiftModal.appliesEverywhere}</p>}
 

@@ -277,7 +277,7 @@ export class SlateRepository {
 
   async createShift(form: ShiftFormData): Promise<Shift> {
     const stamp = this.stamp();
-    const shift: Shift = { id: newId(), ...form, title: form.title.trim(), created_at: stamp, updated_at: stamp };
+    const shift: Shift = { id: newId(), ...form, icon: form.icon ?? 'day', title: form.title.trim(), created_at: stamp, updated_at: stamp };
     await this.commit(
       { shifts: [...this.data.shifts, shift].sort(shiftOrder) },
       { blocks: false, shifts: true, settings: false },

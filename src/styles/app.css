@@ -320,6 +320,23 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .mcell.wk.first { border-radius: 10px 0 0 10px; }
 .mcell.wk.last { border-radius: 0 10px 10px 0; }
 .mcell.sel .n { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* Line style: shifts as bars at the bottom of the cell, events as squares above them. */
+.mcell { position: relative; }
+.mcell--line { height: 64px; }
+.mbars { position: absolute; left: 5px; right: 5px; bottom: 5px; display: flex; flex-direction: column; gap: 2px; }
+.mbars i { display: block; height: 6px; border-radius: 999px; background: var(--c); }
+/* Full style: the whole day in the shift's colour, with its icon. Today is a ring, not a fill. */
+.dcell--full { justify-content: flex-start; }
+.dcell--full .n { background: transparent; color: inherit; }
+.dcell--full.today .n { box-shadow: inset 0 0 0 1.5px currentColor; }
+.dcell__icon { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.dcell__icon svg.i { width: 26px; height: 26px; stroke: currentColor; }
+/* Shift icon picker in the shift form. */
+.shift-icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.shift-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border-radius: 12px; background: var(--bg-raise); color: var(--mid); font: 500 11px/1.2 var(--sys); min-width: 0; }
+.shift-icon svg.i { width: 22px; height: 22px; }
+.shift-icon.sel { background: var(--accent); color: var(--accent-ink); }
+.shift-icon span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .mcell.today.sel .n { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }
 
 /* month, compact: the selected day's items under the grid */
@@ -478,7 +495,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .summary__head { justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
 .summary__chip { height: 32px; }
 .summary__range { font: 400 12px/1.3 var(--mono); color: var(--mid); margin-right: auto; }
-.summary__change { font: 400 12px/1 var(--mono); color: var(--accent); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.summary__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.summary__title-row { display: flex; align-items: center; gap: 6px; }
+.summary__change-icon { width: 44px; height: 44px; }
+.summary__change-icon svg.i { width: 22px; height: 22px; }
 .summary__bars { margin-top: 18px; }
 .stackbar { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; }
 .stackbar i { display: block; min-width: 4px; background: var(--c); }
@@ -527,3 +547,13 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 /* OLED: the dark theme on a pure black background (Settings › Appearance). */
 :root[data-look][data-theme="dark"][data-oled="true"] { --bg: #000000; --bg-raise: #0c0c0e; --nav-bg: rgba(0,0,0,.92); --m3-c: #000000; --m3-c-low: #000000; --m3-c-high: #0a0a0a; --m3-c-highest: #121212; }
+/* Shift colours: the swatch with its remove button, the + swatch, and the in-app picker. */
+.sw-wrap { position: relative; display: inline-flex; }
+.sw-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; background: var(--bg-raise); color: var(--text); border: 1px solid var(--line); padding: 0; }
+.sw-x svg.i { width: 11px; height: 11px; }
+.sw.sw-add { display: grid; place-items: center; background: transparent; border: 1.5px dashed var(--mid); color: var(--mid); }
+.sw.sw-add svg.i { width: 16px; height: 16px; }
+.colour-preview { height: 44px; border-radius: 12px; background: var(--c); }
+.colour-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.colour-chip { aspect-ratio: 1; border-radius: 999px; background: var(--c); border: 2px solid transparent; padding: 0; }
+.colour-chip.sel { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }

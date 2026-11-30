@@ -43,9 +43,10 @@ export const ja: Dictionary = {
     "amber": "アンバー",
     "sage": "セージ",
     "pink": "ピンク",
+    "red": "赤",
+    "periwinkle": "ペリウィンクル",
     "gesso": "ライム",
     "coral": "コーラル",
-    "periwinkle": "ペリウィンクル",
     "chalk": "チョーク"
   },
   "views": {
@@ -230,6 +231,29 @@ export const ja: Dictionary = {
     "error": "アップデートに失敗しました: {message}",
     "check": "今すぐ確認",
     "footer": "アップデートはGitHubのSlateリリースから配布されます。Androidが確認を求める前に、公開されたSHA-256でダウンロードを検証します。データは残ります。"
+  },
+  "colourPicker": {
+    "title": "色を追加",
+    "add": "色を追加",
+    "save": "色を保存",
+    "remove": "色を削除",
+    "hint": "グリッドから色を選んで保存します。保存した色はシフトの色の候補に残ります。",
+  },
+  "shiftDisplay": {
+    "icon": "アイコン",
+    "day": "日勤",
+    "early": "早番",
+    "afternoon": "午後",
+    "night": "夜勤",
+    "flexible": "フレックス",
+    "detailedTitle": "詳細な月表示のシフト",
+    "compactTitle": "コンパクトな月表示のシフト",
+    "detailedCompact": "コンパクト",
+    "detailedFull": "全体",
+    "compactDot": "ドット",
+    "compactLine": "ライン",
+    "detailedHint": "コンパクトはタイトルと時間を表示します。全体は1日全体をシフトの色にし、アイコンを表示します。その日の予定は非表示になります。",
+    "compactHint": "ドットはシフトごとに小さな四角を表示します。ラインは日の下部にシフトの色の太いバーを表示します。",
   },
   "settingsPages": {
     "appearance": {"title": "外観", "short": "テーマ、色、アイコン、表示", "lede": "テーマ、アクセントカラー、アイコン、Slateの表示です。この端末に保存されます。"},

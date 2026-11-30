@@ -37,6 +37,7 @@ const ACCENTS = [
   ['periwinkle', '#8FA8FF'],
   ['chalk', '#F0EEE8'], // near-white
 ];
+const CREAM = '#F7F6F1';         // the artwork's tile; the Android adaptive background
 const STANDARD_BG = '#2A2F33';   // icon tile background, as in the approved artwork
 const OLED_BG = '#000000';
 const CELL = '#5C5C66';   // calendar-cell grey (splash)
@@ -66,17 +67,20 @@ function timeline(accent, { line = TRACK, cell = CELL, hollow = STANDARD_BG } = 
 }
 
 // Option B artwork on a 1024 canvas: the cream tile (200..824) with the squares and pencil.
-function iconBody() {
+// Without the tile (`tile: false`) it is the Android foreground: the cream comes
+// from the adaptive background, so the pencil's cream parts are drawn darker.
+function iconBody({ tile = true } = {}) {
   const L = 583, cx = 539, cy = 493.5, ang = -44.5;
+  const cone = tile ? '#D8D4C8' : '#3D5A80', band = tile ? '#F5F2EA' : '#6B8AB0';
   return `
-    <rect x="200" y="200" width="624" height="624" rx="140" fill="#F7F6F1"/>
+    ${tile ? '<rect x="200" y="200" width="624" height="624" rx="140" fill="#F7F6F1"/>' : ''}
     <rect x="315" y="317" width="293" height="293" rx="38" fill="#8CC4EC"/>
     <rect x="417" y="418" width="293" height="293" rx="38" fill="#6E8FE0" fill-opacity="0.9"/>
     <g transform="translate(${cx} ${cy}) rotate(${ang})">
-      <polygon points="${-L / 2 + 70},-38 ${-L / 2 + 70},38 ${-L / 2},0" fill="#D8D4C8"/>
+      <polygon points="${-L / 2 + 70},-38 ${-L / 2 + 70},38 ${-L / 2},0" fill="${cone}"/>
       <polygon points="${-L / 2},0 ${-L / 2 + 22},-9 ${-L / 2 + 22},9" fill="#3D5A80"/>
       <rect x="${-L / 2 + 70}" y="-38" width="${L - 70 - 95}" height="76" fill="#3D5A80"/>
-      <rect x="${L / 2 - 95}" y="-38" width="14" height="76" fill="#F5F2EA"/>
+      <rect x="${L / 2 - 95}" y="-38" width="14" height="76" fill="${band}"/>
       <rect x="${L / 2 - 81}" y="-38" width="81" height="76" rx="18" fill="#CC5A4E"/>
     </g>`;
 }
@@ -127,7 +131,7 @@ for (const [accentKey, accent] of ACCENTS) {
   for (const { key, bg, oled } of VARIANTS(accentKey)) {
     const name = `ic_launcher_${key.replace('-', '_')}`;
     const full = svgDoc({ bg, body: iconBody() });
-    const fg = svgDoc({ body: iconBody() });
+    const fg = svgDoc({ body: iconBody({ tile: false }), scale: 1.2 });
 
     for (const [dpi, [legacy, adaptive]] of Object.entries(DPI)) {
       const dir = join(RES, `mipmap-${dpi}`);
@@ -152,22 +156,22 @@ for (const [accentKey, accent] of ACCENTS) {
 
 // 3. The default launcher icon (what the app uses before any alias is chosen).
 const teal0 = svgDoc({ bg: STANDARD_BG, body: iconBody() });
-const teal0fg = svgDoc({ body: iconBody() });
+const teal0fg = svgDoc({ body: iconBody({ tile: false }), scale: 1.2 });
 for (const [dpi, [legacy, adaptive]] of Object.entries(DPI)) {
   const dir = join(RES, `mipmap-${dpi}`);
   await png(teal0, legacy).toFile(join(dir, 'ic_launcher.png'));
   await png(teal0, legacy).toFile(join(dir, 'ic_launcher_round.png'));
   await png(teal0fg, adaptive).toFile(join(dir, 'ic_launcher_foreground.png'));
-  await png(svgDoc({ bg: STANDARD_BG, body: '' }), adaptive).toFile(join(dir, 'ic_launcher_background.png'));
+  await png(svgDoc({ bg: CREAM, body: '' }), adaptive).toFile(join(dir, 'ic_launcher_background.png'));
 }
 
 await writeFile(join(RES, 'values/launcher_colors.xml'),
   `<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Behind the adaptive launcher icons: the same near-black as the icon tile, so the tile edge is invisible. -->
-    <color name="launcher_background">${STANDARD_BG}</color>
+    <color name="launcher_background">${CREAM}</color>
     <!-- OLED icons: the pure black of the OLED theme. -->
-    <color name="launcher_background_oled">${OLED_BG}</color>
+    <color name="launcher_background_oled">${CREAM}</color>
 </resources>
 `);
 

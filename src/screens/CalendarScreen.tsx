@@ -85,6 +85,11 @@ export function CalendarScreen({ onGoToShifts }: { onGoToShifts: () => void }) {
   );
   const goToday = () => {
     haptics.tick();
+    // Already on today the title does not change, so the day timeline scrolls to now instead (as on the web).
+    if (view === 'day' && isSameDay(anchor, new Date())) {
+      window.dispatchEvent(new Event('slate:scroll-now'));
+      return;
+    }
     setSlide(null);
     setAnchor(new Date());
   };

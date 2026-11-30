@@ -43,9 +43,10 @@ export const en: Dictionary = {
     "amber": "Amber",
     "sage": "Sage",
     "pink": "Pink",
+    "red": "Red",
+    "periwinkle": "Periwinkle",
     "gesso": "Lime",
     "coral": "Coral",
-    "periwinkle": "Periwinkle",
     "chalk": "Chalk"
   },
   "views": {
@@ -230,6 +231,29 @@ export const en: Dictionary = {
     "error": "Update failed: {message}",
     "check": "Check now",
     "footer": "Updates come from the Slate releases on GitHub. The download is checked against the published SHA-256 before Android asks you to confirm the install. Your data is kept."
+  },
+  "colourPicker": {
+    "title": "Add a colour",
+    "add": "Add colour",
+    "save": "Save colour",
+    "remove": "Remove colour",
+    "hint": "Pick a colour from the grid, then save it. Saved colours stay in the shift colour choices.",
+  },
+  "shiftDisplay": {
+    "icon": "Icon",
+    "day": "Day",
+    "early": "Early",
+    "afternoon": "Afternoon",
+    "night": "Night",
+    "flexible": "Flexible",
+    "detailedTitle": "Shifts in the detailed month view",
+    "compactTitle": "Shifts in the compact month view",
+    "detailedCompact": "Compact",
+    "detailedFull": "Full",
+    "compactDot": "Dot",
+    "compactLine": "Line",
+    "detailedHint": "Compact shows the title and hours. Full colours the whole day with the shift’s colour and shows its icon; the day’s events are hidden.",
+    "compactHint": "Dot shows a small square per shift. Line draws a thick bar in the shift’s colour at the bottom of the day.",
   },
   "settingsPages": {
     "appearance": {"title": "Appearance", "short": "Theme, colour, icon and views", "lede": "Theme, accent colour, the app icon and the views Slate shows. Stored on this device."},

@@ -10,6 +10,7 @@ import { isSameDay, isSameMonth, startOfMonth } from 'date-fns';
 import type { DeviceEvent } from '../lib/types';
 import type { DayContent } from '../lib/days';
 import { useSettings } from '../app/store';
+import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { useI18n } from '../i18n/I18n';
 import { capitalize, formatDate, weekdayNames } from '../i18n/format';
 import type { CalendarActions } from './CalendarScreen';
@@ -44,6 +45,8 @@ type Props = {
 
 function CompactMonth({ anchor, contents, deviceEvents, today, actions, labels }: Props) {
   const { t, locale } = useI18n();
+  const { monthCompactShift } = useSettings();
+  const line = monthCompactShift === 'line';
   const [selected, setSelected] = useState(() => (isSameMonth(today, anchor) ? today : startOfMonth(anchor)));
   const selectedDay = contents.find((c) => isSameDay(c.date, selected));
   const items = dayItems(t, selected, selectedDay, deviceEvents, actions);
@@ -53,13 +56,17 @@ function CompactMonth({ anchor, contents, deviceEvents, today, actions, labels }
       <div className="mwd">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
       <div className="mgrid">
         {contents.map((c) => {
-          const squares = dayItems(t, c.date, c, deviceEvents, actions, true).filter((it) => !it.k.endsWith('+')).slice(0, 3);
+          // Line: shifts are bars at the bottom of the cell, so only events are squares.
+          const squares = dayItems(t, c.date, c, deviceEvents, actions, true)
+            .filter((it) => !it.k.endsWith('+') && !(line && it.kind === 'shift'))
+            .slice(0, 3);
+          const bars = line ? c.shifts.filter((s) => !s.continued).slice(0, 3) : [];
           const sel = isSameDay(c.date, selected);
           return (
             <button
               key={c.key}
               type="button"
-              className={`mcell${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}${sel ? ' sel' : ''}`}
+              className={`mcell${line ? ' mcell--line' : ''}${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}${sel ? ' sel' : ''}`}
               onClick={() => (sel ? actions.onGoToDay(c.date) : setSelected(c.date))}
               aria-label={formatDate(locale, c.date, 'fullDay')}
               aria-pressed={sel}
@@ -70,6 +77,13 @@ function CompactMonth({ anchor, contents, deviceEvents, today, actions, labels }
                   <i key={s.k} className={s.kind === 'shift' ? 's' : s.kind === 'device' ? 'd' : ''} style={{ ['--c' as string]: s.color }} />
                 ))}
               </span>
+              {bars.length > 0 && (
+                <span className="mbars" aria-hidden="true">
+                  {bars.map((b) => (
+                    <i key={b.placed.id} style={{ ['--c' as string]: b.placed.shift.color }} />
+                  ))}
+                </span>
+              )}
             </button>
           );
         })}
@@ -97,6 +111,8 @@ const NUM_H = 24; // the day number
 
 function DetailedMonth({ anchor, contents, deviceEvents, today, actions, labels }: Props) {
   const { t, locale } = useI18n();
+  const { monthDetailedShift } = useSettings();
+  const full = monthDetailedShift === 'full';
   const gridRef = useRef<HTMLDivElement>(null);
   const [cellH, setCellH] = useState(96);
   const rows = Math.ceil(contents.length / 7);
@@ -118,25 +134,36 @@ function DetailedMonth({ anchor, contents, deviceEvents, today, actions, labels 
       <div className="mwd">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
       <div className="mgrid mgrid--detailed" ref={gridRef} style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
         {contents.map((c) => {
-          const all = dayItems(t, c.date, c, deviceEvents, actions, true);
+          // Full: the day's first shift colours the whole cell, with its icon; the day's items are not drawn.
+          const first = full ? c.shifts.find((s) => !s.continued)?.placed.shift : undefined;
+          const all = first ? [] : dayItems(t, c.date, c, deviceEvents, actions, true);
           const shown: DayItem[] = all.length > fit ? all.slice(0, fit - 1) : all;
           const more = all.length - shown.length;
           return (
             <button
               key={c.key}
               type="button"
-              className={`dcell${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}`}
+              className={`dcell${first ? ' dcell--full' : ''}${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}`}
+              style={first ? { background: first.color, color: textOn(first.color) } : undefined}
               onClick={() => actions.onOpenDay(c.date)}
               aria-label={formatDate(locale, c.date, 'fullDay')}
             >
               <span className="n">{c.date.getDate()}</span>
-              {shown.map((it) => (
-                <span key={it.k} className={`mchip mchip--${it.kind}`} style={{ ['--c' as string]: it.color }}>
-                  <b>{it.title}</b>
-                  {it.short && <small>{it.short}</small>}
+              {first ? (
+                <span className="dcell__icon" aria-hidden="true">
+                  <Icon name={SHIFT_ICON_NAME[first.icon]} />
                 </span>
-              ))}
-              {more > 0 && <span className="mchip__more">+{more}</span>}
+              ) : (
+                <>
+                  {shown.map((it) => (
+                    <span key={it.k} className={`mchip mchip--${it.kind}`} style={{ ['--c' as string]: it.color }}>
+                      <b>{it.title}</b>
+                      {it.short && <small>{it.short}</small>}
+                    </span>
+                  ))}
+                  {more > 0 && <span className="mchip__more">+{more}</span>}
+                </>
+              )}
             </button>
           );
         })}
