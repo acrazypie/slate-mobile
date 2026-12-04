@@ -43,9 +43,10 @@ export const es: Dictionary = {
     "amber": "Ámbar",
     "sage": "Salvia",
     "pink": "Rosa",
+    "red": "Rojo",
+    "periwinkle": "Periwinkle",
     "gesso": "Lima",
     "coral": "Coral",
-    "periwinkle": "Periwinkle",
     "chalk": "Tiza"
   },
   "views": {
@@ -230,6 +231,29 @@ export const es: Dictionary = {
     "error": "La actualización falló: {message}",
     "check": "Buscar ahora",
     "footer": "Las actualizaciones vienen de las versiones de Slate en GitHub. La descarga se comprueba con el SHA-256 publicado antes de que Android pida confirmación. Tus datos se conservan."
+  },
+  "colourPicker": {
+    "title": "Añadir un color",
+    "add": "Añadir color",
+    "save": "Guardar color",
+    "remove": "Quitar color",
+    "hint": "Elige un color de la cuadrícula y guárdalo. Los colores guardados quedan entre los de los turnos.",
+  },
+  "shiftDisplay": {
+    "icon": "Icono",
+    "day": "Día",
+    "early": "Temprano",
+    "afternoon": "Tarde",
+    "night": "Noche",
+    "flexible": "Flexible",
+    "detailedTitle": "Turnos en la vista mensual detallada",
+    "compactTitle": "Turnos en la vista mensual compacta",
+    "detailedCompact": "Compacta",
+    "detailedFull": "Completa",
+    "compactDot": "Punto",
+    "compactLine": "Línea",
+    "detailedHint": "Compacta muestra el título y las horas. Completa colorea todo el día con el color del turno y muestra su icono; los eventos del día se ocultan.",
+    "compactHint": "Punto muestra un cuadrado pequeño por turno. Línea dibuja una barra gruesa del color del turno en la parte inferior del día.",
   },
   "settingsPages": {
     "appearance": {"title": "Apariencia", "short": "Tema, color, icono y vistas", "lede": "Tema, color de acento, icono y vistas de Slate. Se guarda en este dispositivo."},

@@ -9,7 +9,7 @@
   --line: rgba(255,255,255,.08);  --line-hi: rgba(255,255,255,.16);
   --text: #efefef;  --mid: #8d8d96;  --dim: #5c5c66;
 
-  --accent: #6bb6a3;  --accent-ink: #0a0a0a;
+  --accent: #8fa8ff;  --accent-ink: #0a0a0a;
   --accent-lo: color-mix(in srgb, var(--accent) 10%, transparent);
   --accent-md: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-hi: color-mix(in srgb, var(--accent) 36%, transparent);

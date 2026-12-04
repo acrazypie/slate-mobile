@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { isSameDay } from 'date-fns';
 import type { DeviceEvent } from '../lib/types';
 import { blockEndTime, deviceEventsForDay, formatDuration, formatTime, layoutOverlaps, overlapPosition, shiftDurationMinutes } from '../lib/types';
@@ -31,6 +31,14 @@ export function DayView({ anchor, contents, deviceEvents, today, actions, onPick
 
   const scrollToMorning = useCallback((el: HTMLDivElement | null) => {
     if (el) el.scrollTop = Math.max(0, Math.min(new Date().getHours() - 1, 8)) * HOUR;
+    scroller.current = el;
+  }, []);
+  // The Today button scrolls to the current hour when the day is already today.
+  const scroller = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const onNow = () => scroller.current?.scrollTo({ top: Math.max(0, new Date().getHours() - 1) * HOUR, behavior: 'smooth' });
+    window.addEventListener('slate:scroll-now', onNow);
+    return () => window.removeEventListener('slate:scroll-now', onNow);
   }, []);
 
   const half = day.shifts.length > 0 && day.blocks.length + dev.timed.length > 0;

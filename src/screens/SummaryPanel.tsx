@@ -23,6 +23,22 @@ export function goToTab(tab: 'calendar' | 'shifts' | 'summary' | 'settings') {
   window.dispatchEvent(new CustomEvent('slate:navigate', { detail: { tab } }));
 }
 
+/** Settings page to open the next time Settings is shown (or now, if it is already shown). */
+export type SettingsPageName = 'summary' | 'phone';
+let pendingSettingsPage: SettingsPageName | null = null;
+export function takePendingSettingsPage(): SettingsPageName | null {
+  const page = pendingSettingsPage;
+  pendingSettingsPage = null;
+  return page;
+}
+
+/** Opens Settings on one of its sub-pages (SettingsScreen listens for it). */
+export function openSettingsPage(page: SettingsPageName) {
+  pendingSettingsPage = page;
+  goToTab('settings');
+  window.dispatchEvent(new CustomEvent('slate:settings-page', { detail: { page } }));
+}
+
 export function SummaryPanel({ anchor }: { anchor: Date }) {
   const { t, locale } = useI18n();
   const data = useData();
@@ -74,7 +90,6 @@ export function SummaryPanel({ anchor }: { anchor: Date }) {
           )}
         </div>
         <span className="summary__range">{label}</span>
-        <button type="button" className="summary__change" onClick={() => goToTab('settings')}>{t.summaryUi.change}</button>
       </div>
 
       <div className="hud">

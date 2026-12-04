@@ -33,7 +33,7 @@ function block(over: Partial<Block>): Block {
 
 const shift: Shift = {
   id: 's1', title: 'Mattina', start_hour: 6, start_minute: 0, end_hour: 12, end_minute: 0,
-  break_minutes: 0, color: '#6BB6A3', created_at: STAMP, updated_at: STAMP,
+  icon: 'day', break_minutes: 0, color: '#6BB6A3', created_at: STAMP, updated_at: STAMP,
 };
 
 function withData(patch: Partial<SlateData>, notif: Partial<SlateData['settings']['notifications']> = {}): SlateData {

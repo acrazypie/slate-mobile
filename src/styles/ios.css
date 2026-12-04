@@ -2,7 +2,7 @@
    the desktop web preview. */
 
 [data-look="ios"] {
-  --tab-space: calc(62px + max(calc(var(--sb) - 8px), 12px));
+  --tab-space: calc(70px + max(calc(var(--sb) + 4px), 16px));
   --group-bg: #151517;
   --group-line: rgba(255,255,255,.08);
   --glass: rgba(28,28,31,.66);
@@ -50,7 +50,7 @@
 
 /* tab bar: floating glass capsule */
 [data-look="ios"] .tabbar {
-  left: 20px; right: 20px; bottom: max(calc(var(--sb) - 12px), 12px); height: 62px; padding: 4px;
+  left: 20px; right: 20px; bottom: max(calc(var(--sb) + 4px), 16px); height: 62px; padding: 4px 4px 8px;
   border-radius: 31px; background: var(--glass); border: .5px solid var(--glass-line);
   -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
   box-shadow: 0 10px 34px rgba(0,0,0,.28);
@@ -105,7 +105,7 @@
   --bg: #1b1b1b;  --bg-raise: #232323;  --nav-bg: rgba(27,27,27,.92);
   --line: #2e2e2e;  --line-hi: #3a4560;
   --text: #e8ecf5;  --mid: #8a94ab;  --dim: #5d6781;
-  --accent: #6bb6a3;  --accent-ink: #0a0a0a;
+  --accent: #8fa8ff;  --accent-ink: #0a0a0a;
   --group-bg: #232323;  --group-line: #2e2e2e;
   --syne: var(--sys);  --mono: var(--sys);
   font-variant-numeric: tabular-nums;

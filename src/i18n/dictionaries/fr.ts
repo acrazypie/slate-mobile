@@ -43,9 +43,10 @@ export const fr: Dictionary = {
     "amber": "Ambre",
     "sage": "Sauge",
     "pink": "Rose",
+    "red": "Rouge",
+    "periwinkle": "Périwinkle",
     "gesso": "Citron vert",
     "coral": "Corail",
-    "periwinkle": "Pervenche",
     "chalk": "Craie"
   },
   "views": {
@@ -230,6 +231,29 @@ export const fr: Dictionary = {
     "error": "Échec de la mise à jour : {message}",
     "check": "Vérifier maintenant",
     "footer": "Les mises à jour viennent des versions de Slate sur GitHub. Le téléchargement est vérifié avec le SHA-256 publié avant qu’Android vous demande de confirmer. Vos données sont conservées."
+  },
+  "colourPicker": {
+    "title": "Ajouter une couleur",
+    "add": "Ajouter une couleur",
+    "save": "Enregistrer la couleur",
+    "remove": "Retirer la couleur",
+    "hint": "Choisissez une couleur dans la grille, puis enregistrez-la. Les couleurs enregistrées restent parmi celles des services.",
+  },
+  "shiftDisplay": {
+    "icon": "Icône",
+    "day": "Jour",
+    "early": "Matin tôt",
+    "afternoon": "Après-midi",
+    "night": "Nuit",
+    "flexible": "Souple",
+    "detailedTitle": "Services dans la vue mensuelle détaillée",
+    "compactTitle": "Services dans la vue mensuelle compacte",
+    "detailedCompact": "Compacte",
+    "detailedFull": "Complète",
+    "compactDot": "Point",
+    "compactLine": "Ligne",
+    "detailedHint": "Compacte affiche le titre et les heures. Complète colore toute la journée de la couleur du service et affiche son icône ; les événements du jour sont masqués.",
+    "compactHint": "Point affiche un petit carré par service. Ligne trace une barre épaisse de la couleur du service en bas de la journée.",
   },
   "settingsPages": {
     "appearance": {"title": "Apparence", "short": "Thème, couleur, icône et vues", "lede": "Thème, couleur d’accent, icône et vues de Slate. Enregistré sur cet appareil."},

@@ -44,9 +44,10 @@ export const it = {
     "amber": "Ambra",
     "sage": "Salvia",
     "pink": "Rosa",
+    "red": "Rosso",
+    "periwinkle": "Periwinkle",
     "gesso": "Lime",
     "coral": "Corallo",
-    "periwinkle": "Periwinkle",
     "chalk": "Gesso"
   },
   "views": {
@@ -231,6 +232,29 @@ export const it = {
     "error": "Aggiornamento non riuscito: {message}",
     "check": "Controlla ora",
     "footer": "Gli aggiornamenti arrivano dalle release di Slate su GitHub. Il file scaricato viene verificato con il SHA-256 pubblicato prima che Android ti chieda conferma. I tuoi dati restano."
+  },
+  "colourPicker": {
+    "title": "Aggiungi un colore",
+    "add": "Aggiungi colore",
+    "save": "Salva colore",
+    "remove": "Rimuovi colore",
+    "hint": "Scegli un colore dalla griglia, poi salvalo. I colori salvati restano tra quelli dei turni.",
+  },
+  "shiftDisplay": {
+    "icon": "Icona",
+    "day": "Giorno",
+    "early": "Mattina presto",
+    "afternoon": "Pomeriggio",
+    "night": "Notte",
+    "flexible": "Flessibile",
+    "detailedTitle": "Turni nella vista mensile dettagliata",
+    "compactTitle": "Turni nella vista mensile compatta",
+    "detailedCompact": "Compatta",
+    "detailedFull": "Completa",
+    "compactDot": "Punto",
+    "compactLine": "Linea",
+    "detailedHint": "Compatta mostra titolo e orari. Completa colora tutto il giorno con il colore del turno e mostra la sua icona; gli eventi del giorno sono nascosti.",
+    "compactHint": "Punto mostra un piccolo quadrato per turno. Linea disegna una barra spessa del colore del turno in fondo al giorno.",
   },
   "settingsPages": {
     "appearance": {"title": "Aspetto", "short": "Tema, colore, icona e viste", "lede": "Tema, colore d’accento, icona e viste di Slate. Salvato su questo dispositivo."},

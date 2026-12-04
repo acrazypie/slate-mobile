@@ -3,7 +3,7 @@
 // field by field; nothing is trusted because it parsed as JSON.
 
 import type { Block, BlockCategory, Rotation, Shift, ShiftAssignment, ViewMode } from '../lib/types';
-import { BREAK_MAX_MINUTES, CATEGORIES, HEX_COLOR, ROTATION_MAX_DAYS, ROTATION_MIN_DAYS, shiftDurationMinutes } from '../lib/types';
+import { BREAK_MAX_MINUTES, CATEGORIES, HEX_COLOR, ROTATION_MAX_DAYS, ROTATION_MIN_DAYS, isShiftIcon, shiftDurationMinutes } from '../lib/types';
 import { isLocale } from '../i18n/config';
 import { REPORT_KINDS, type Report, type ReportKind } from '../lib/reportTypes';
 import type { RangeKind, SummaryRange } from '../lib/summaryRange';
@@ -118,6 +118,8 @@ export function validateShift(raw: unknown, path: string): Shift {
     // Shifts stored before schema 2 have no break.
     break_minutes: raw.break_minutes === undefined ? 0 : int(raw, 'break_minutes', path, 0, BREAK_MAX_MINUTES),
     color: color(raw, 'color', path),
+    // Shifts made before the icons have the day icon.
+    icon: isShiftIcon(raw.icon) ? raw.icon : 'day',
     created_at: stamp(raw, 'created_at'),
     updated_at: stamp(raw, 'updated_at'),
   };
@@ -237,6 +239,11 @@ export function sanitizeSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS
     locale: s.locale === null ? null : isLocale(s.locale) ? s.locale : base.locale,
     defaultView: (['day', 'week', 'month', 'agenda'] as unknown[]).includes(s.defaultView) ? (s.defaultView as ViewMode) : base.defaultView,
     monthStyle: s.monthStyle === 'compact' || s.monthStyle === 'detailed' ? s.monthStyle : base.monthStyle,
+    monthDetailedShift: s.monthDetailedShift === 'compact' || s.monthDetailedShift === 'full' ? s.monthDetailedShift : base.monthDetailedShift,
+    monthCompactShift: s.monthCompactShift === 'dot' || s.monthCompactShift === 'line' ? s.monthCompactShift : base.monthCompactShift,
+    customShiftColors: Array.isArray(s.customShiftColors)
+      ? s.customShiftColors.filter((c): c is string => typeof c === 'string' && HEX_COLOR.test(c)).map((c) => c.toUpperCase()).slice(0, 12)
+      : base.customShiftColors,
     haptics: typeof s.haptics === 'boolean' ? s.haptics : base.haptics,
     hideEmptyTips: typeof s.hideEmptyTips === 'boolean' ? s.hideEmptyTips : base.hideEmptyTips,
     onboarded: typeof s.onboarded === 'boolean' ? s.onboarded : base.onboarded,

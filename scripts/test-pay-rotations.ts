@@ -35,7 +35,7 @@ check('money format with currency', formatMoney(1234.5, '€', 'en-GB'), '1,234.
 check('money format without currency', formatMoney(7, '', 'en-GB'), '7.00');
 
 console.log('\n=== Breaks ===');
-const shift = { start_hour: 9, start_minute: 0, end_hour: 17, end_minute: 0, break_minutes: 30 };
+const shift = { start_hour: 9, start_minute: 0, end_hour: 17, end_minute: 0, icon: 'day', break_minutes: 30 };
 check('8h shift with a 30 min break pays 7h30', paidShiftMinutes(shift), 450);
 check('a break is never longer than the shift', paidShiftMinutes({ ...shift, break_minutes: 999 }), 0);
 check('duration itself is unchanged', shiftDurationMinutes(shift), 480);
@@ -43,8 +43,8 @@ check('duration itself is unchanged', shiftDurationMinutes(shift), 480);
 const store = memoryStore();
 const repo = new SlateRepository(store, () => new Date('2026-11-15T12:00:00'));
 await repo.load();
-const morning = await repo.createShift({ title: 'Mattina', start_hour: 9, start_minute: 0, end_hour: 17, end_minute: 0, break_minutes: 30, color: '#6BB6A3' });
-const night = await repo.createShift({ title: 'Notte', start_hour: 22, start_minute: 0, end_hour: 6, end_minute: 0, break_minutes: 0, color: '#7AA7D9' });
+const morning = await repo.createShift({ title: 'Mattina', start_hour: 9, start_minute: 0, end_hour: 17, end_minute: 0, icon: 'day', break_minutes: 30, color: '#6BB6A3' });
+const night = await repo.createShift({ title: 'Notte', start_hour: 22, start_minute: 0, end_hour: 6, end_minute: 0, icon: 'day', break_minutes: 0, color: '#7AA7D9' });
 await repo.updateSettings({ pay: { ...pay } });
 
 console.log('\n=== Summary with breaks and pay ===');

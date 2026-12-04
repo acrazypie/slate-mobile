@@ -61,11 +61,11 @@ check('custom range, swapped', span(range({ kind: 'custom', customStart: '2026-1
 const data: SlateData = emptyData();
 const shift: Shift = {
   id: 's1', title: 'Mattina', start_hour: 6, start_minute: 0, end_hour: 12, end_minute: 0,
-  break_minutes: 30, color: '#6BB6A3', created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z',
+  icon: 'day', break_minutes: 30, color: '#6BB6A3', created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z',
 };
 const vacation: Shift = {
   id: 's2', title: 'Ferie', start_hour: 9, start_minute: 0, end_hour: 13, end_minute: 0,
-  break_minutes: 0, color: '#CF6679', created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z',
+  icon: 'day', break_minutes: 0, color: '#CF6679', created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z',
 };
 const placed = (id: string, shiftId: string, date: string): ShiftAssignment => ({ id, shift_id: shiftId, shift_date: date, created_at: '2026-11-01T00:00:00Z' });
 data.shifts = [shift, vacation];

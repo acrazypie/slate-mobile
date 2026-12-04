@@ -8,7 +8,7 @@ import { appVersion, haptics, isNative, platform } from '../native/platform';
 import { setAppIcon } from '../native/appIcon';
 import { exportBackup, LAST_EXPORT_KEY, readFile } from '../backup/backup';
 import { SlateRepository, type ImportError } from '../data/repository';
-import { type MonthStyle, type Settings, type SlateData, type ThemeSetting } from '../data/schema';
+import { type MonthDetailedShift, type MonthCompactShift, type MonthStyle, type Settings, type SlateData, type ThemeSetting } from '../data/schema';
 import type { ViewMode } from '../lib/types';
 import { useDeviceCalendar } from '../calendar/CalendarProvider';
 import { Group, Row, Segmented, Swatches, Switch, useToast } from '../ui/controls';
@@ -20,12 +20,12 @@ import { useUpdate } from '../update/useUpdate';
 import { LEAD_OPTIONS } from '../notify/plan';
 import { leadLabel, permission, requestPermission, type PermissionState } from '../notify/notifications';
 import type { NotificationSettings } from '../data/schema';
-import { AccountScreen } from './AccountScreen';
 import { SummaryRangePage } from './SummaryRangePage';
+import { takePendingSettingsPage } from './SummaryPanel';
 
 /** The pages of Settings: the main list, one page per section, and the two full pages. */
-type Page = 'main' | 'appearance' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'account' | 'notifications' | 'summary';
-const SECTION_PAGES: Page[] = ['appearance', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about'];
+type Page = 'main' | 'appearance' | 'views' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'notifications' | 'summary';
+const SECTION_PAGES: Page[] = ['appearance', 'views', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about'];
 
 export function SettingsScreen() {
   const { t, locale } = useI18n();
@@ -33,7 +33,16 @@ export function SettingsScreen() {
   const data = useData();
   const toast = useToast();
   const cal = useDeviceCalendar();
-  const [page, setPage] = useState<Page>('main');
+  const [page, setPage] = useState<Page>(() => takePendingSettingsPage() ?? 'main');
+  // Opened from elsewhere (Summary's Change button): show that sub-page.
+  useEffect(() => {
+    const onPage = (e: Event) => {
+      const next = (e as CustomEvent<{ page: Page }>).detail?.page;
+      if (next) setPage(takePendingSettingsPage() ?? next);
+    };
+    window.addEventListener('slate:settings-page', onPage);
+    return () => window.removeEventListener('slate:settings-page', onPage);
+  }, []);
   const [version, setVersion] = useState('');
   const [lastExport, setLastExport] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<SlateData | null>(null);
@@ -64,7 +73,6 @@ export function SettingsScreen() {
 
   // Early returns come after every hook, so the hook order never changes between renders.
   if (page === 'calendars') return <CalendarPicker onBack={() => setPage('phone')} />;
-  if (page === 'account') return <AccountScreen onBack={() => setPage('main')} />;
   const iconFor = (s: Pick<Settings, 'accent' | 'oled'>) => iconKeyFor(s.accent, s.oled);
   const changeAppearance = (change: AppearanceChange) => {
     const next = { accent: settings.accent, oled: settings.oled, ...change };
@@ -131,9 +139,10 @@ export function SettingsScreen() {
   const swatchShade = (hex: string) => (resolveTheme(settings.theme) === 'light' ? (ACCENT_OPTIONS.find((o) => o.value === hex.toUpperCase())?.light ?? hex) : hex);
   const presets = ACCENT_OPTIONS.map((o) => o.value);
 
-  const sectionText: Record<Exclude<Page, 'main' | 'calendars' | 'account'>, { title: string; lede: string }> = {
+  const sectionText: Record<Exclude<Page, 'main' | 'calendars'>, { title: string; lede: string }> = {
     appearance: { title: t.settingsPages.appearance.title, lede: t.settingsPages.appearance.lede },
     notifications: { title: t.settingsPages.notifications.title, lede: t.settingsPages.notifications.lede },
+    views: { title: t.settings.viewSettings, lede: '' },
     summary: { title: t.settingsPages.summary.title, lede: t.settingsPages.summary.lede },
     pay: { title: t.settingsPages.pay.title, lede: t.settingsPages.pay.lede },
     phone: { title: t.settingsPages.phone.title, lede: t.settingsPages.phone.lede },
@@ -150,11 +159,9 @@ export function SettingsScreen() {
             <h1 className="h-page">{t.settings.title}{platform !== 'android' && <span className="acc">.</span>}</h1>
           </header>
             <div className="settings-groups">
-              <Group>
-                <Row icon="lock" name={t.account.title} chevron onClick={() => setPage('account')} />
-              </Group>
               <Group label={t.settings.appearance}>
                 <Row icon="moon" name={t.settingsPages.appearance.title} chevron onClick={() => setPage('appearance')} />
+                <Row icon="layout" name={t.settings.viewSettings} chevron onClick={() => setPage('views')} />
                 <Row icon="layout" name={t.settings.widgets} hint={t.settings.widgetsSoon} />
               </Group>
               <Group label={t.settingsGroups.permissions}>
@@ -231,6 +238,11 @@ export function SettingsScreen() {
           </Row>
         )}
       </Group>
+      </>
+      )}
+
+      {page === 'views' && (
+      <>
       <Group label={t.settings.viewSettings}>
         <ChoiceRow icon="layout" name={t.settings.defaultView} ariaLabel={t.settings.defaultView} value={settings.defaultView}
           onChange={(v) => set({ defaultView: v as ViewMode })}
@@ -238,6 +250,16 @@ export function SettingsScreen() {
         <ChoiceRow icon="layout" name={t.settings.monthStyle} ariaLabel={t.settings.monthStyle} value={settings.monthStyle}
           onChange={(v) => set({ monthStyle: v as MonthStyle })}
           options={[{ value: 'compact', label: t.settings.monthCompact }, { value: 'detailed', label: t.settings.monthDetailed }]} />
+      </Group>
+      <Group label={t.shiftDisplay.detailedTitle} footer={t.shiftDisplay.detailedHint}>
+        <ChoiceRow icon="layout" name={t.shiftDisplay.detailedTitle} ariaLabel={t.shiftDisplay.detailedTitle} value={settings.monthDetailedShift}
+          onChange={(v) => set({ monthDetailedShift: v as MonthDetailedShift })}
+          options={[{ value: 'compact', label: t.shiftDisplay.detailedCompact }, { value: 'full', label: t.shiftDisplay.detailedFull }]} />
+      </Group>
+      <Group label={t.shiftDisplay.compactTitle} footer={t.shiftDisplay.compactHint}>
+        <ChoiceRow icon="layout" name={t.shiftDisplay.compactTitle} ariaLabel={t.shiftDisplay.compactTitle} value={settings.monthCompactShift}
+          onChange={(v) => set({ monthCompactShift: v as MonthCompactShift })}
+          options={[{ value: 'dot', label: t.shiftDisplay.compactDot }, { value: 'line', label: t.shiftDisplay.compactLine }]} />
       </Group>
       </>
       )}
@@ -277,6 +299,18 @@ export function SettingsScreen() {
       </Group>
       )}
 
+
+      {page === 'phone' && (
+      <Group label={t.mode.phoneTitle} footer={t.mode.phoneShowHint}>
+        <Row icon="calendar" name={t.mode.phoneShow}>
+          <Switch
+            checked={settings.calendar.showDeviceEvents}
+            onChange={(showDeviceEvents) => void repo.updateSettings({ calendar: { ...settings.calendar, showDeviceEvents } })}
+            label={t.mode.phoneShow}
+          />
+        </Row>
+      </Group>
+      )}
 
       {page === 'phone' && (
       <Group label={t.calendarSync.title} footer={cal.access === 'unavailable' ? t.calendarSync.unavailable : cal.access === 'full' ? <>{t.calendarSync.pushHint}<br /><br />{t.calendarSync.footer}</> : t.calendarSync.footer}>

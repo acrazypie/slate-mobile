@@ -16,6 +16,11 @@ export type ThemeSetting = 'system' | 'light' | 'dark';
 /** Month view: small squares + the selected day's list, or the web app's cells with titles. */
 export type MonthStyle = 'compact' | 'detailed';
 
+/** Detailed month: a shift is a chip (`compact`), or colours the whole day with its icon (`full`). */
+export type MonthDetailedShift = 'compact' | 'full';
+/** Compact month: a square per item (`dot`), or a thick bar per shift (`line`). */
+export type MonthCompactShift = 'dot' | 'line';
+
 /** Device-calendar options. Calendar ids are device-specific, so they are never exported. */
 export interface CalendarSettings {
   /** Show events from the device's calendars next to Slate's blocks. */
@@ -95,6 +100,10 @@ export interface Settings {
   locale: Locale | null;
   defaultView: ViewMode;
   monthStyle: MonthStyle;
+  monthDetailedShift: MonthDetailedShift;
+  monthCompactShift: MonthCompactShift;
+  /** Shift colours the user added with the + swatch (hex, most recent last). Device settings. */
+  customShiftColors: string[];
   haptics: boolean;
   /** Hides the empty-day and empty-week tips ("Don't show anymore"). */
   hideEmptyTips: boolean;
@@ -114,9 +123,9 @@ export interface SlateData {
   settings: Settings;
 }
 
-// The default accent is teal (#6BB6A3), the same colour as the default app icon.
+// The default accent is periwinkle (#8FA8FF). Existing phones keep the accent they saved.
 // The earlier default, "Gesso" (#D4EE5E), is still one of the choices in Appearance.
-export const DEFAULT_ACCENT = '#6BB6A3';
+export const DEFAULT_ACCENT = '#8FA8FF';
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
@@ -129,6 +138,9 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: null,
   defaultView: 'day',
   monthStyle: 'compact',
+  monthDetailedShift: 'compact',
+  monthCompactShift: 'dot',
+  customShiftColors: [],
   haptics: true,
   hideEmptyTips: false,
   onboarded: false,

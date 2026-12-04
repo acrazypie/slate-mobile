@@ -43,9 +43,10 @@ export const nl: Dictionary = {
     "amber": "Amber",
     "sage": "Salie",
     "pink": "Roze",
+    "red": "Rood",
+    "periwinkle": "Periwinkle",
     "gesso": "Limoen",
     "coral": "Koraal",
-    "periwinkle": "Vinca",
     "chalk": "Krijt"
   },
   "views": {
@@ -230,6 +231,29 @@ export const nl: Dictionary = {
     "error": "Update mislukt: {message}",
     "check": "Nu controleren",
     "footer": "Updates komen van de Slate-releases op GitHub. Het bestand wordt gecontroleerd met de gepubliceerde SHA-256 voordat Android om bevestiging vraagt. Je gegevens blijven bewaard."
+  },
+  "colourPicker": {
+    "title": "Een kleur toevoegen",
+    "add": "Kleur toevoegen",
+    "save": "Kleur opslaan",
+    "remove": "Kleur verwijderen",
+    "hint": "Kies een kleur uit het raster en sla hem op. Opgeslagen kleuren blijven bij de dienstkleuren.",
+  },
+  "shiftDisplay": {
+    "icon": "Pictogram",
+    "day": "Dag",
+    "early": "Vroeg",
+    "afternoon": "Middag",
+    "night": "Nacht",
+    "flexible": "Flexibel",
+    "detailedTitle": "Diensten in de gedetailleerde maandweergave",
+    "compactTitle": "Diensten in de compacte maandweergave",
+    "detailedCompact": "Compact",
+    "detailedFull": "Volledig",
+    "compactDot": "Stip",
+    "compactLine": "Lijn",
+    "detailedHint": "Compact toont de titel en de tijden. Volledig kleurt de hele dag in de kleur van de dienst en toont het pictogram; de afspraken van die dag worden verborgen.",
+    "compactHint": "Stip toont een klein vierkantje per dienst. Lijn tekent een dikke balk in de kleur van de dienst onderaan de dag.",
   },
   "settingsPages": {
     "appearance": {"title": "Uiterlijk", "short": "Thema, kleur, pictogram en weergaven", "lede": "Thema, accentkleur, pictogram en weergaven van Slate. Wordt op dit apparaat bewaard."},

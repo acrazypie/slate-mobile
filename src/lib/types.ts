@@ -36,10 +36,16 @@ export interface Block {
   updated_at: string;
 }
 
+/** One of five icons a shift can have. `day` is the default. */
+export const SHIFT_ICONS = ['day', 'early', 'afternoon', 'night', 'flexible'] as const;
+export type ShiftIcon = (typeof SHIFT_ICONS)[number];
+export const isShiftIcon = (v: unknown): v is ShiftIcon => typeof v === 'string' && (SHIFT_ICONS as readonly string[]).includes(v);
+
 /** A reusable shift definition (e.g. "Mattina 09:00-13:00"). Never recurring. */
 export interface Shift {
   id: string;
   title: string;
+  icon: ShiftIcon;
   start_hour: number;
   start_minute: number;
   end_hour: number;
@@ -55,6 +61,8 @@ export interface Shift {
 
 export interface ShiftFormData {
   title: string;
+  /** Missing means the day icon (older callers). */
+  icon?: ShiftIcon;
   start_hour: number;
   start_minute: number;
   end_hour: number;
@@ -303,7 +311,10 @@ export const COLOR_PALETTE = [
 ];
 
 export type ColorKey =
-  | 'apricot' | 'sand' | 'dune' | 'cacao' | 'violet' | 'raspberry' | 'teal' | 'skyBlue' | 'amber' | 'sage' | 'pink';
+  | 'apricot' | 'sand' | 'dune' | 'cacao' | 'violet' | 'raspberry' | 'teal' | 'skyBlue' | 'amber' | 'sage' | 'pink' | 'red' | 'periwinkle';
+
+/** The shift colours offered by default: purple, red, green and periwinkle. */
+export const SHIFT_PALETTE = ['#BB86FC', '#E0524E', '#8BC48A', '#8FA8FF'];
 
 export const COLOR_KEYS: Record<string, ColorKey> = {
   '#E49C69': 'apricot',
@@ -314,6 +325,8 @@ export const COLOR_KEYS: Record<string, ColorKey> = {
   '#CF6679': 'raspberry',
   '#6BB6A3': 'teal',
   '#7AA7D9': 'skyBlue',
+  '#E0524E': 'red',
+  '#8FA8FF': 'periwinkle',
 };
 
 export function colorKey(hex: string): ColorKey | undefined {
